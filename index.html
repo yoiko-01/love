@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моя Люпимаая подруга</title>
+<style>
+:root{--bg:#10050b;--card:rgba(255,255,255,.06);--card-border:rgba(255,255,255,.12);--text:#fde8ef;--muted:#c9a3b2;--accent:#e11d48;--accent-2:#fb7185;--shadow:0 10px 24px rgba(0,0,0,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{min-height:100vh;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;overflow-x:hidden}
+
+.glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 0%,rgba(225,29,72,.3),transparent 60%);z-index:0}
+.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.heart-particle{position:absolute;bottom:-30px;color:var(--accent-2);opacity:0;animation-name:floatUp;animation-timing-function:linear;animation-fill-mode:forwards}
+@keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.8}100%{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+main,footer{position:relative;z-index:2}
+
+.h{--s:36px;display:inline-block;position:relative;width:var(--s);height:var(--s);margin:calc(var(--s)*.5);background:var(--accent);transform:rotate(-45deg);animation:beat 1.4s ease-in-out infinite}
+.h::before,.h::after{content:"";position:absolute;width:var(--s);height:var(--s);background:var(--accent);border-radius:50%}
+.h::before{top:calc(var(--s)/-2);left:0}
+.h::after{top:0;left:calc(var(--s)/2)}
+@keyframes beat{0%,100%{transform:rotate(-45deg) scale(1)}50%{transform:rotate(-45deg) scale(1.15)}}
+
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:16px}
+.hero h1{font-size:clamp(2rem,7vw,4rem);background:linear-gradient(90deg,#fda4af,#e11d48);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:1.1rem}
+.btn{display:inline-block;margin-top:8px;padding:12px 28px;border-radius:999px;background:linear-gradient(90deg,#e11d48,#fb7185);color:#fff;text-decoration:none;font-weight:600;box-shadow:0 8px 24px rgba(225,29,72,.4);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(225,29,72,.55)}
+
+.gal{max-width:1100px;margin:0 auto;padding:80px 20px;text-align:center}
+.gal h2{font-size:2rem;margin-bottom:20px}
+.tools{color:var(--muted);margin-bottom:28px;font-size:.95rem}
+.add{display:inline-block;margin-bottom:12px;padding:10px 22px;border-radius:999px;border:1px dashed var(--accent-2);color:var(--accent-2);cursor:pointer;transition:background-color .2s,color .2s}
+.add:hover{background:var(--accent-2);color:#10050b}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.empty-note{grid-column:1/-1;padding:40px 16px;border:1px dashed var(--card-border);border-radius:18px;color:var(--muted)}
+
+.photo-card{position:relative;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--card-border);box-shadow:var(--shadow);cursor:pointer;transition:transform .25s,box-shadow .25s}
+.photo-card:hover{transform:translateY(-4px);box-shadow:0 18px 36px rgba(0,0,0,.45)}
+.photo-card:focus-visible,.rb:focus-visible,.add:focus-within{outline:2px solid var(--accent-2);outline-offset:3px}
+.photo-card img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-caption{position:absolute;inset:auto 0 0 0;padding:24px 12px 10px;background:linear-gradient(to top,rgba(16,5,11,.85),transparent);color:#fff;font-size:.88rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.del-btn{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(16,5,11,.65);color:#fff;font-size:.85rem;display:grid;place-items:center;cursor:pointer;opacity:.85;transition:background-color .2s,transform .2s,opacity .2s}
+.del-btn:hover{background:#e11d48;opacity:1;transform:scale(1.08)}
+
+footer{display:flex;align-items:center;justify-content:center;gap:10px;padding:30px 20px 40px;color:var(--muted)}
+footer .h{--s:14px;animation:none}
+
+.lb{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(10,3,7,.92);backdrop-filter:blur(6px)}
+.lb.open{display:flex}
+.lb-content{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:92vw;touch-action:pan-y}
+.lb-content img{max-width:92vw;max-height:76vh;max-height:76dvh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.65);object-fit:contain;user-select:none}
+.lb-cap{color:var(--text);font-size:1rem;text-align:center;max-width:600px;min-height:1.2em}
+.rb{position:absolute;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:1.5rem;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background-color .2s}
+.rb:hover{background:var(--accent)}
+#x{top:16px;right:16px}
+#pv{left:16px;top:50%;transform:translateY(-50%)}
+#nx{right:16px;top:50%;transform:translateY(-50%)}
+#cnt{position:absolute;top:26px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:.95rem}
+
+@media (prefers-reduced-motion:reduce){.h{animation:none}.hearts{display:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<main>
+  <section class="hero">
+    <i class="h" aria-hidden="true"></i>
+    <h1>Моя Люпимаая макакааа</h1>
+    <p>Моменты, которые хочется хранить вечно</p>
+    <a class="btn" href="#gal">Смотреть фото</a>
+  </section>
+
+  <section class="gal" id="gal">
+    <h2>Наши фото</h2>
+    <div class="tools">
+      <label class="add">Добавить свои фото<input type="file" id="file" accept="image/*" multiple hidden></label><br>
+      Нажми на любое фото, чтобы открыть
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<footer><i class="h" aria-hidden="true"></i><span>Сделано с любовью</span></footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Просмотр фото">
+  <img id="big" alt="">
+  <button class="rb" id="x" aria-label="Закрыть">✕</button>
+  <button class="rb" id="pv" aria-label="Назад">‹</button>
+  <span id="cnt"></span>
+  <button class="rb" id="nx" aria-label="Вперёд">›</button>
+</div>
+
+<script>
+const fileInput = document.getElementById("file");
+const grid = document.getElementById("grid");
+const heartsContainer = document.getElementById("hearts");
+
+const lb = document.getElementById("lb");
+const bigImg = document.getElementById("big");
+const closeBtn = document.getElementById("x");
+const prevBtn = document.getElementById("pv");
+const nextBtn = document.getElementById("nx");
+const counter = document.getElementById("cnt");
+
+// Блок для подписи внутри окна просмотра
+const lbContent = document.createElement("div");
+lbContent.className = "lb-content";
+bigImg.parentNode.insertBefore(lbContent, bigImg);
+lbContent.appendChild(bigImg);
+
+const lbCap = document.createElement("p");
+lbCap.className = "lb-cap";
+lbContent.appendChild(lbCap);
+
+// Элемент: { id, src (blob-url), caption }
+let photos = [];
+let currentIndex = 0;
+
+/* ---------- Хранилище (IndexedDB): фото остаются после перезагрузки ---------- */
+let db = null;
+const STORE = "photos";
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error("IndexedDB недоступна"));
+    const req = indexedDB.open("love-gallery", 1);
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbAdd(record) {
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(STORE, "readwrite").objectStore(STORE).add(record);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbDelete(id) {
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(STORE, "readwrite").objectStore(STORE).delete(id);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbGetAll() {
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+/* ---------- Сетка ---------- */
+function renderGrid() {
+  grid.innerHTML = "";
+
+  if (!photos.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-note";
+    empty.textContent = "Пока здесь пусто — нажми «Добавить свои фото», чтобы выбрать снимки.";
+    grid.appendChild(empty);
+    return;
+  }
+
+  photos.forEach((item, index) => {
+    const card = document.createElement("div");
+    card.className = "photo-card";
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", item.caption ? `Открыть фото: ${item.caption}` : `Открыть фото ${index + 1}`);
+
+    const img = document.createElement("img");
+    img.src = item.src;
+    img.alt = item.caption || `Фото ${index + 1}`;
+    img.loading = "lazy";
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "del-btn";
+    delBtn.setAttribute("aria-label", "Удалить фото");
+    delBtn.textContent = "✕";
+    delBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      removePhoto(index);
+    });
+
+    card.appendChild(img);
+    card.appendChild(delBtn);
+
+    if (item.caption) {
+      const cap = document.createElement("div");
+      cap.className = "photo-caption";
+      cap.textContent = item.caption;
+      card.appendChild(cap);
+    }
+
+    card.addEventListener("click", () => openLightbox(index));
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openLightbox(index);
+      }
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+function removePhoto(index) {
+  const removed = photos[index];
+  if (!removed) return;
+
+  if (db && removed.id != null) dbDelete(removed.id).catch(() => {});
+  if (removed.src.startsWith("blob:")) URL.revokeObjectURL(removed.src);
+
+  photos.splice(index, 1);
+
+  if (!photos.length) {
+    closeLightbox();
+    renderGrid();
+    return;
+  }
+
+  if (lb.classList.contains("open")) {
+    const nextIdx = index >= photos.length ? photos.length - 1 : index;
+    openLightbox(nextIdx);
+  }
+
+  renderGrid();
+}
+
+/* ---------- Окно просмотра ---------- */
+function openLightbox(index) {
+  if (!photos.length) return;
+  currentIndex = (index + photos.length) % photos.length;
+  const item = photos[currentIndex];
+
+  bigImg.src = item.src;
+  bigImg.alt = item.caption || `Фото ${currentIndex + 1}`;
+  lbCap.textContent = item.caption || "";
+  counter.textContent = `${currentIndex + 1} / ${photos.length}`;
+
+  lb.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeLightbox() {
+  lb.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+function showPrev() { openLightbox(currentIndex - 1); }
+function showNext() { openLightbox(currentIndex + 1); }
+
+/* ---------- Добавление фото ---------- */
+fileInput.addEventListener("change", async (e) => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+
+  for (const file of files) {
+    const caption = (window.prompt(`Подпись для фото «${file.name}» (можно оставить пустой):`, "") || "").trim();
+    const item = { id: null, src: URL.createObjectURL(file), caption };
+
+    if (db) {
+      try {
+        item.id = await dbAdd({ blob: file, caption });
+      } catch (err) {
+        console.warn("Не удалось сохранить фото:", err);
+      }
+    }
+    photos.push(item);
+  }
+
+  renderGrid();
+  fileInput.value = "";
+});
+
+/* ---------- Свайпы на сенсорных экранах ---------- */
+let touchStartX = 0;
+let touchStartY = 0;
+
+lb.addEventListener("touchstart", (e) => {
+  if (!lb.classList.contains("open") || !e.changedTouches.length) return;
+  touchStartX = e.changedTouches[0].clientX;
+  touchStartY = e.changedTouches[0].clientY;
+}, { passive: true });
+
+lb.addEventListener("touchend", (e) => {
+  if (!lb.classList.contains("open") || !e.changedTouches.length) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    if (dx < 0) showNext(); else showPrev();
+  }
+}, { passive: true });
+
+closeBtn.addEventListener("click", closeLightbox);
+prevBtn.addEventListener("click", showPrev);
+nextBtn.addEventListener("click", showNext);
+
+lb.addEventListener("click", (e) => {
+  if (e.target === lb) closeLightbox();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowLeft") showPrev();
+  if (e.key === "ArrowRight") showNext();
+});
+
+/* ---------- Сердечки ---------- */
+function spawnHeart() {
+  if (!heartsContainer) return;
+  const heart = document.createElement("span");
+  heart.className = "heart-particle";
+  heart.textContent = "♥";
+  heart.style.left = `${Math.random() * 100}%`;
+  heart.style.fontSize = `${14 + Math.random() * 16}px`;
+  const duration = 6 + Math.random() * 6;
+  heart.style.animationDuration = `${duration}s`;
+  heartsContainer.appendChild(heart);
+  setTimeout(() => heart.remove(), duration * 1000);
+}
+setInterval(spawnHeart, 900);
+
+/* ---------- Запуск: загружаем сохранённые фото ---------- */
+renderGrid();
+openDB()
+  .then((opened) => {
+    db = opened;
+    return dbGetAll();
+  })
+  .then((records) => {
+    photos = records.map((r) => ({
+      id: r.id,
+      src: URL.createObjectURL(r.blob),
+      caption: r.caption || ""
+    }));
+    renderGrid();
+  })
+  .catch((err) => {
+    console.warn("Сохранение фото недоступно, работаем без него:", err);
+  });
+</script>
+</body>
+</html>
